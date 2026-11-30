@@ -1,8 +1,8 @@
 name: ImagePier – check against upcoming Immich changes
 
-# Checks weekly whether the ImagePier commits can be rebased cleanly onto
+# Checks weekly whether the ImagePier changes can be merged cleanly onto
 # the current Immich development branch (main).
-# If this run fails, the log lists the conflicting files.
+# If this run fails, the log lists all conflicting files at once.
 
 on:
   schedule:
@@ -28,19 +28,22 @@ jobs:
           git remote add immich https://github.com/immich-app/immich.git
           git fetch --tags immich main
 
-      - name: Trial rebase of ImagePier commits onto Immich main
+      - name: Trial merge of ImagePier onto Immich main
         run: |
-          git config user.name "ImagePier CI"
-          git config user.email "ci@imagepier.invalid"
           base=$(git describe --tags --abbrev=0 --match 'v[0-9]*.[0-9]*.[0-9]*' --exclude '*-ip.*' HEAD)
           echo "Current Immich base: $base"
-          echo "ImagePier commits:"
-          git log --oneline "$base..HEAD"
-          if git rebase --onto immich/main "$base" HEAD; then
+          echo "ImagePier commits since the base: $(git rev-list --count "$base..HEAD")"
+          set +e
+          result=$(git merge-tree --write-tree --name-only --no-messages --merge-base="$base" immich/main HEAD)
+          status=$?
+          set -e
+          if [ "$status" -eq 0 ]; then
             echo "OK: ImagePier applies cleanly on top of current Immich main."
-          else
-            echo "::error::Conflicts with current Immich main:"
-            git diff --name-only --diff-filter=U
-            git rebase --abort
+          elif [ "$status" -eq 1 ]; then
+            echo "::error::Files with conflicts against current Immich main:"
+            echo "$result" | tail -n +2
             exit 1
+          else
+            echo "::error::git merge-tree failed"
+            exit "$status"
           fi
