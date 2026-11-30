@@ -10,8 +10,8 @@
   } from '#lib/imagepier/access.ts';
   import { ipt } from '#lib/imagepier/i18n.ts';
   import {
-    buildFileName,
     DEFAULT_IMPORT_RULES,
+    buildFileName,
     checkImport,
     getImportRules,
     getImportWarnings,

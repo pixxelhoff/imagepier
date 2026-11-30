@@ -1,8 +1,8 @@
 <script lang="ts">
   import UserPageLayout from '#lib/components/layouts/UserPageLayout.svelte';
-  import { ipt } from '#lib/imagepier/i18n.ts';
   import ImportPage from '#lib/imagepier/ImportPage.svelte';
   import ImportRulesAdmin from '#lib/imagepier/ImportRulesAdmin.svelte';
+  import { ipt } from '#lib/imagepier/i18n.ts';
   import { authManager } from '#lib/managers/auth-manager.svelte.ts';
   import { Heading, Stack } from '@immich/ui';
   import type { PageData } from './$types';

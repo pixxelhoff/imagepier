@@ -2,6 +2,7 @@
   import AreaModal from '#lib/imagepier/AreaModal.svelte';
   import UsageRightsModal from '#lib/imagepier/UsageRightsModal.svelte';
   import {
+    PRIVATE_TARGET,
     canEditAreaOf,
     canManageAreaOf,
     getAreaOfOwner,
@@ -9,7 +10,6 @@
     getMediaLibraryAccess,
     moveToMediaLibrary,
     moveToPrivate,
-    PRIVATE_TARGET,
     type MyAccess,
   } from '#lib/imagepier/access.ts';
   import { ipt } from '#lib/imagepier/i18n.ts';

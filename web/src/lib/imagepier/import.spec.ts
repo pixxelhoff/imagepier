@@ -1,6 +1,6 @@
 import {
-  buildFileName,
   DEFAULT_IMPORT_RULES,
+  buildFileName,
   getFormatGroup,
   getImportWarnings,
   getMissingImportDetails,

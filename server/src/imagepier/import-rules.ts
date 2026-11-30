@@ -72,7 +72,7 @@ export const MAX_ASPECT_RATIO = 100;
 export const MAX_REQUIRED_KEYWORDS = 20;
 
 const toNumber = (value: unknown, fallback: number, min: number, max: number, integer: boolean) => {
-  if (typeof value !== 'number' || !Number.isFinite(value) || (integer && !Number.isInteger(value))) {
+  if (typeof value !== 'number' || !Number.isFinite(value) || (integer && !Number.isSafeInteger(value))) {
     return fallback;
   }
   return value >= min && value <= max ? value : fallback;

@@ -2,6 +2,7 @@
   import MenuOption from '#lib/components/shared-components/context-menu/MenuOption.svelte';
   import AreaModal from '#lib/imagepier/AreaModal.svelte';
   import {
+    PRIVATE_TARGET,
     canEditAreaOf,
     canManageAreaOf,
     getAreaOfOwner,
@@ -10,7 +11,6 @@
     isLibraryUser,
     moveToMediaLibrary,
     moveToPrivate,
-    PRIVATE_TARGET,
     type MyAccess,
   } from '#lib/imagepier/access.ts';
   import { ipt } from '#lib/imagepier/i18n.ts';
