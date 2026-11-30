@@ -114,7 +114,7 @@
 
     <div class="flex flex-col gap-3">
       {#each IMPORT_CHECKS as check (check)}
-        {@const limit = LIMITS[check]}
+        {const limit = LIMITS[check]}
         <div class="grid items-end gap-3 sm:grid-cols-[1fr_10rem_12rem]">
           <Text size="small">{$ipt(`import_check.${check}`)}</Text>
           <Field label={$ipt('import_rules_mode')}>
