@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { Area } from '#lib/imagepier/access.ts';
+  import { PRIVATE_TARGET, type Area } from '#lib/imagepier/access.ts';
   import { ipt } from '#lib/imagepier/i18n.ts';
   import { Field, FormModal, Select, Stack, Text } from '@immich/ui';
   import { mdiFolderMultipleImage } from '@mdi/js';
@@ -8,18 +8,23 @@
     title: string;
     hint?: string;
     areas: Area[];
+    /** Offers the own photos of the user as target (media managers). */
+    canPrivate?: boolean;
     onClose: (areaId?: string) => void;
   };
 
-  let { title, hint, areas, onClose }: Props = $props();
+  let { title, hint, areas, canPrivate = false, onClose }: Props = $props();
 
   let areaId = $state('');
 
-  const options = $derived(areas.map((area) => ({ label: area.name, value: area.id })));
+  const options = $derived([
+    ...areas.map((area) => ({ label: area.name, value: area.id })),
+    ...(canPrivate ? [{ label: $ipt('move_to_private'), value: PRIVATE_TARGET }] : []),
+  ]);
 
   $effect(() => {
-    if (!areaId && areas.length > 0) {
-      areaId = areas[0].id;
+    if (!areaId && options.length > 0) {
+      areaId = options[0].value;
     }
   });
 
@@ -35,5 +40,9 @@
     <Field label={$ipt('area')}>
       <Select bind:value={areaId} {options} />
     </Field>
+
+    {#if areaId === PRIVATE_TARGET}
+      <Text size="small" color="muted">{$ipt('move_to_private_hint')}</Text>
+    {/if}
   </Stack>
 </FormModal>

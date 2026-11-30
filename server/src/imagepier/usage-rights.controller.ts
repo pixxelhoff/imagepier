@@ -24,6 +24,12 @@ const MoveToLibrarySchema = z.object({
 
 class MoveToLibraryDto extends createZodDto(MoveToLibrarySchema) {}
 
+const MoveToPrivateSchema = z.object({
+  assetIds: z.array(z.uuidv4()).min(1).max(10_000).describe('Media library assets'),
+});
+
+class MoveToPrivateDto extends createZodDto(MoveToPrivateSchema) {}
+
 const ChannelListSchema = z.object({
   channels: z
     .array(
@@ -93,6 +99,15 @@ export class ImagePierUsageRightsController {
     const result = await this.service.moveToLibrary(auth, dto.assetIds, dto.areaId);
     const area = getCachedAccessSettings().areas.find((item) => item.id === dto.areaId)?.name;
     recordAuditFor(auth, { action: 'library_move', assetIds: dto.assetIds, details: { areaId: dto.areaId, area } });
+    return result;
+  }
+
+  @Post('private')
+  @Authenticated({ permission: Permission.AssetUpdate })
+  @HttpCode(HttpStatus.OK)
+  async moveToPrivate(@Auth() auth: AuthDto, @Body() dto: MoveToPrivateDto) {
+    const result = await this.service.moveToPrivate(auth, dto.assetIds);
+    recordAuditFor(auth, { action: 'library_private', assetIds: dto.assetIds });
     return result;
   }
 }

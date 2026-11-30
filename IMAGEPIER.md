@@ -150,7 +150,12 @@ when access rules change.
   (EXIF of JPEG files, bitmap size of PNG/WebP/GIF), computes SHA-1 checksums with the upload worker and asks
   `POST /api/imagepier/import/check` (permission `asset.upload`) which files already exist in the own photos or an
   area (asset ids only for visible areas). Files are uploaded with `POST /api/assets` under the new name and imported
-  in batches of 20 with the import endpoint.
+  in batches of 20 with the import endpoint. The rules of the image guideline are stored in `system_metadata`
+  (`imagepier.import-rules`, `import-rules.ts`): a mode per check (`off`, `warn`, `block`) with its limit (long edge,
+  age in years, file size, aspect ratio, allowed format groups) and required details (photographer, minimum keywords).
+  `GET /api/imagepier/import/rules`, `PUT /api/admin/imagepier/import/rules` (admins, form on the import page). The
+  page checks the files in the browser (EXIF of JPEG files; missing date or author only where the metadata could be
+  read); the import endpoint also rejects imports without the required details, so tools follow them too.
 - Further usage rights fields: `title`, `altText` (written into downloads as `XMP-dc:Title`, `IPTC:ObjectName`,
   `XMP-iptcCore:AltTextAccessibility`; galleries use them as heading and `alt`), `rightsDocument`, `territory`
   (+ `territoryNote`), `editing`, `transfer`, `exclusive` and `checks` (people, minors, works, drone, property:
@@ -179,6 +184,9 @@ when access rules change.
   folders of the area account (`asset-files.ts`, Immich's `StorageCore.moveFile`), because Immich removes the folders
   of a deleted user. Assets assigned by earlier releases are moved once on startup (`areaFilesMoved`). Moved assets without thumbnails (a fresh upload whose jobs still use the previous path) get their metadata and thumbnails generated again. Faces of moved assets stay linked to the people of the previous owner. The usage rights search
   works per area, because Immich combines tag filters with AND and every area account has its own tags.
+- `POST /api/imagepier/usage-rights/private` moves media library assets into the own account of a media manager of
+  their areas (same owner change as above), removes `imagepier.area` and `imagepier.uploaded-by` and re-syncs the
+  tags, so the area tag disappears. Audit action `library_private`.
 - Endpoints (not in the OpenAPI spec): `GET /api/imagepier/access/me`, `GET /api/admin/imagepier/access/users`
   (role of every account for the user list), `GET|PUT /api/admin/imagepier/access/users/:id`,
   `GET|PUT /api/admin/imagepier/access/areas`.

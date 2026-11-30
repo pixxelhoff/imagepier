@@ -19,6 +19,7 @@ import {
   ASSET_AREA_KEY,
   UPLOADED_BY_KEY,
   canEditArea,
+  canManageArea,
   getAreaAccounts,
   getAreaLevel,
   getAreaOfOwner,
@@ -38,6 +39,7 @@ import {
   parseChannelSettings,
   setCachedChannels,
 } from 'src/imagepier/channels.js';
+import { IMPORT_RULES_KEY, parseImportRules, type ImportRules } from 'src/imagepier/import-rules.js';
 import {
   EXPIRING_SOON_DAYS,
   MISSING_FIELDS,
@@ -143,6 +145,19 @@ export class ImagePierUsageRightsService extends BaseService {
     } catch (error) {
       this.logger.warn(`Unable to load the channels: ${error}`);
     }
+  }
+
+  async getImportRules(): Promise<ImportRules> {
+    return parseImportRules(await this.systemMetadataRepository.get(IMPORT_RULES_KEY as SystemMetadataKey));
+  }
+
+  async updateImportRules(value: unknown): Promise<ImportRules> {
+    const rules = parseImportRules(value);
+    await this.systemMetadataRepository.set(
+      IMPORT_RULES_KEY as SystemMetadataKey,
+      rules as unknown as SystemMetadata[SystemMetadataKey],
+    );
+    return rules;
   }
 
   async getChannels(): Promise<Channel[]> {
@@ -345,26 +360,7 @@ export class ImagePierUsageRightsService extends BaseService {
     }
 
     // All assets are own or media library assets (checked above).
-    const moved = assets.filter((asset) => asset.ownerId !== target.userId);
-    const moveIds = moved.map((asset) => asset.id);
-    if (moveIds.length > 0) {
-      await this.assetRepository.updateAll(moveIds, { ownerId: target.userId });
-      const users = await this.getFolderOwners();
-      const filesMovedIds: string[] = [];
-      for (const assetId of moveIds) {
-        if (await this.tryMoveFilesToOwner(assetId, users)) {
-          filesMovedIds.push(assetId);
-        }
-        await this.moveTagsToOwner(assetId, target.userId);
-      }
-      await this.processMovedUploads(filesMovedIds);
-
-      // The storage usage moves with the assets.
-      for (const ownerId of new Set([...moved.map((asset) => asset.ownerId), target.userId])) {
-        await this.userRepository.syncUsage(ownerId);
-      }
-      await this.recognizeFacesForNewOwner(moveIds, target.userId);
-    }
+    await this.transferAssets(assets, target.userId);
 
     for (const assetId of [...ownIds, ...libraryIds]) {
       await this.assetRepository.upsertMetadata(assetId, [{ key: ASSET_AREA_KEY, value: { areaId } }]);
@@ -377,6 +373,69 @@ export class ImagePierUsageRightsService extends BaseService {
     }
 
     return { count: ownIds.length + libraryIds.length };
+  }
+
+  /**
+  Moves media library assets into the user's own photos, e.g. to park them for a while. Needs the level media manager
+  in the area of every asset; the assets leave the area and lose the area assignment.
+  */
+  async moveToPrivate(auth: AuthDto, assetIds: string[]) {
+    const settings = getCachedAccessSettings();
+    if (!settings.libraryUserId) {
+      throw new BadRequestException('The media library is not set up');
+    }
+
+    const access = getAccessForAuth(auth);
+    const assets = await this.assetRepository.getByIds(assetIds);
+    if (assets.length !== new Set(assetIds).size) {
+      throw new BadRequestException('Not found or no access');
+    }
+
+    for (const asset of assets) {
+      const area = getAreaOfOwner(settings, asset.ownerId);
+      if (!area) {
+        throw new BadRequestException('Only media library assets can be moved to the own photos');
+      }
+      if (!canManageArea(access, area.id)) {
+        throw new ForbiddenException('Only media managers can move assets of this area to their own photos');
+      }
+    }
+    await this.requireAccess({ auth, permission: Permission.AssetUpdate, ids: assetIds });
+
+    await this.transferAssets(assets, auth.user.id);
+    for (const asset of assets) {
+      await this.assetRepository.deleteMetadataByKey(asset.id, ASSET_AREA_KEY);
+      await this.assetRepository.deleteMetadataByKey(asset.id, UPLOADED_BY_KEY);
+      await this.syncTags(asset.id);
+    }
+
+    return { count: assets.length };
+  }
+
+  /** Changes the owner of assets: files, tags, storage usage and recognized faces move along. */
+  private async transferAssets(assets: Array<{ id: string; ownerId: string }>, targetUserId: string) {
+    const moved = assets.filter((asset) => asset.ownerId !== targetUserId);
+    const moveIds = moved.map((asset) => asset.id);
+    if (moveIds.length === 0) {
+      return;
+    }
+
+    await this.assetRepository.updateAll(moveIds, { ownerId: targetUserId });
+    const users = await this.getFolderOwners();
+    const filesMovedIds: string[] = [];
+    for (const assetId of moveIds) {
+      if (await this.tryMoveFilesToOwner(assetId, users)) {
+        filesMovedIds.push(assetId);
+      }
+      await this.moveTagsToOwner(assetId, targetUserId);
+    }
+    await this.processMovedUploads(filesMovedIds);
+
+    // The storage usage moves with the assets.
+    for (const ownerId of new Set([...moved.map((asset) => asset.ownerId), targetUserId])) {
+      await this.userRepository.syncUsage(ownerId);
+    }
+    await this.recognizeFacesForNewOwner(moveIds, targetUserId);
   }
 
   /**

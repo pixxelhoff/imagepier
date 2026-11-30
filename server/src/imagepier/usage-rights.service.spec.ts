@@ -327,6 +327,59 @@ describe(ImagePierUsageRightsService.name, () => {
     });
   });
 
+  describe('moveToPrivate', () => {
+    const areas = [
+      { id: SHARED_AREA_ID, name: 'Shared', userId: 'library-id' },
+      { id: 'press', name: 'Press', userId: 'press-account' },
+    ];
+
+    afterEach(() => {
+      setCachedAccessSettings({ areas: [], users: {} });
+    });
+
+    it('should move assets of an area into the own photos of a media manager', async () => {
+      const auth = { user: { id: 'user-id', isAdmin: false } } as any;
+      setCachedAccessSettings({
+        libraryUserId: 'library-id',
+        areas,
+        users: { 'user-id': { role: 'staff', areas: { press: 'manager' } } },
+      });
+      mocks.asset.getByIds.mockResolvedValue([{ id: 'asset-1', ownerId: 'press-account' }] as any);
+      mocks.asset.getById.mockResolvedValue(undefined);
+      mocks.access.asset.checkOwnerAccess.mockResolvedValue(new Set(['asset-1']));
+
+      await expect(sut.moveToPrivate(auth, ['asset-1'])).resolves.toEqual({ count: 1 });
+
+      expect(mocks.asset.updateAll).toHaveBeenCalledWith(['asset-1'], { ownerId: 'user-id' });
+      expect(mocks.asset.deleteMetadataByKey).toHaveBeenCalledWith('asset-1', ASSET_AREA_KEY);
+      expect(mocks.asset.deleteMetadataByKey).toHaveBeenCalledWith('asset-1', UPLOADED_BY_KEY);
+      expect(mocks.user.syncUsage).toHaveBeenCalledWith('press-account');
+      expect(mocks.user.syncUsage).toHaveBeenCalledWith('user-id');
+    });
+
+    it('should need the level media manager in the area', async () => {
+      const auth = { user: { id: 'user-id', isAdmin: false } } as any;
+      setCachedAccessSettings({
+        libraryUserId: 'library-id',
+        areas,
+        users: { 'user-id': { role: 'staff', areas: { press: 'editor' } } },
+      });
+      mocks.asset.getByIds.mockResolvedValue([{ id: 'asset-1', ownerId: 'press-account' }] as any);
+
+      await expect(sut.moveToPrivate(auth, ['asset-1'])).rejects.toThrow('media managers');
+      expect(mocks.asset.updateAll).not.toHaveBeenCalled();
+    });
+
+    it('should reject assets outside the media library', async () => {
+      const auth = { user: { id: 'user-id', isAdmin: true } } as any;
+      setCachedAccessSettings({ libraryUserId: 'library-id', areas, users: {} });
+      mocks.asset.getByIds.mockResolvedValue([{ id: 'asset-1', ownerId: 'someone-else' }] as any);
+
+      await expect(sut.moveToPrivate(auth, ['asset-1'])).rejects.toThrow('Only media library assets');
+      expect(mocks.asset.updateAll).not.toHaveBeenCalled();
+    });
+  });
+
   describe('getLibraryTags', () => {
     afterEach(() => {
       setCachedAccessSettings({ areas: [], users: {} });

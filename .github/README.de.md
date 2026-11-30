@@ -85,8 +85,12 @@ brauchen:
 ### 📥 Import
 
 - **Import-Seite** – *Import* in der Seitenleiste (Stufe Bearbeiter): Ordner oder Dateien wählen und gegen die
-  Bild-Richtlinie prüfen – lange Kante mindestens 3.000 px, Aufnahme ab 2021, Dubletten in der Auswahl, Dateien schon
-  in ImagePier. Dateien mit Hinweis sind abgewählt. Danach Bereich, Schlagworte und Nutzungsrechte für alle Dateien
+  Bild-Richtlinie prüfen. Standardmäßig gibt es Hinweise auf Dubletten in der Auswahl und auf Dateien, die schon in
+  ImagePier sind. Weitere Prüfungen schalten Administratoren auf der Import-Seite ein: Mindestlänge der langen
+  Kante, Höchstalter in Jahren, fehlendes Aufnahmedatum, Fotograf oder Copyright in den Metadaten, erlaubte
+  Dateiformate, Mindest-Dateigröße und Seitenverhältnis. Jede Prüfung ist ein Hinweis (die Datei ist abgewählt) oder eine Sperre (die Datei kann
+  nicht importiert werden), und ein Import kann einen Fotografen und eine Mindestanzahl Schlagworte verlangen.
+  Danach Bereich, Schlagworte und Nutzungsrechte für alle Dateien
   auf einmal setzen, nach Schema benennen (`thema-motiv-ort-jahr-c-urheber-001.jpg`) und hochladen. Die
   Originaldateien bleiben unverändert; ein Protokoll lässt sich als CSV herunterladen.
 - **Freigabestatus** – Medienverantwortliche setzen ihn direkt; bei allen anderen sind importierte Fotos
@@ -136,7 +140,8 @@ brauchen:
   werden. Jedes Bild der Mediendatenbank zeigt seinen Bereich, und die Nutzungsrechte-Suche funktioniert pro Bereich.
 - **Einem Bereich zuweisen** – eigene Bilder können ab der Stufe *Bearbeiter* einem Bereich zugewiesen werden
   (Auswahlmenü oder Menü eines einzelnen Fotos); Bearbeiter können auch direkt in der Ansicht eines Bereichs
-  hochladen.
+  hochladen. Medienverantwortliche können Bilder ihres Bereichs auch in ihre eigenen Fotos verschieben, etwa zum
+  Zwischenparken.
 - **Nutzungsrechte freigeben** – von Bearbeitern eingetragene Nutzungsrechte bleiben *In Prüfung*, bis
   Medienverantwortliche des Bereichs (oder ein Administrator) über den Freigabestatus entscheiden. Nur freigegebene
   Nutzungsrechte zählen für Website-Galerien.

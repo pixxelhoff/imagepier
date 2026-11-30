@@ -8,6 +8,8 @@
     getAssignableAreas,
     getMediaLibraryAccess,
     moveToMediaLibrary,
+    moveToPrivate,
+    PRIVATE_TARGET,
     type MyAccess,
   } from '#lib/imagepier/access.ts';
   import { ipt } from '#lib/imagepier/i18n.ts';
@@ -140,12 +142,19 @@
     const areaId = await modalManager.show(AreaModal, {
       title: $ipt('change_area_title', { count: ids.length }),
       areas: getAssignableAreas(access),
+      canPrivate: canConfirm,
     });
     if (!areaId) {
       return;
     }
 
     try {
+      if (areaId === PRIVATE_TARGET) {
+        const { count } = await moveToPrivate(ids);
+        toastManager.primary($ipt('moved_to_private', { count }));
+        assetMultiSelectManager.clear();
+        return;
+      }
       const { count } = await moveToMediaLibrary(ids, areaId);
       toastManager.primary($ipt('area_changed', { count }));
       assetMultiSelectManager.clear();

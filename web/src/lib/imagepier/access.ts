@@ -146,6 +146,16 @@ export const moveToMediaLibrary = (assetIds: string[], areaId: string) =>
     body: JSON.stringify({ assetIds, areaId }),
   });
 
+/** Target of the area dialog for the own photos of the user (media managers only). */
+export const PRIVATE_TARGET = 'private';
+
+/** Moves media library assets into the user's own photos; needs the level media manager in their areas. */
+export const moveToPrivate = (assetIds: string[]) =>
+  request<{ count: number }>('/imagepier/usage-rights/private', {
+    method: 'POST',
+    body: JSON.stringify({ assetIds }),
+  });
+
 export type LibraryTag = { id: string; value: string };
 
 /** Usage rights tag of an area account. */
@@ -176,6 +186,7 @@ export const AUDIT_ACTIONS = [
   'usage_rights',
   'usage_rights_confirm',
   'library_move',
+  'library_private',
   'trash',
   'restore',
   'delete',

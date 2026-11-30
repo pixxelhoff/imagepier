@@ -10,14 +10,194 @@ import {
 import { uploadRequest } from '#lib/utils.ts';
 import { getBaseUrl, type AssetMediaResponseDto } from '@immich/sdk';
 
-/** Rules of the image guideline for new images. */
-export const MIN_LONG_EDGE = 3000;
-export const MIN_YEAR = 2021;
+/** Checks of the image guideline; administrators turn each off, make it a note or a block. */
+export const IMPORT_CHECKS = [
+  'small',
+  'old',
+  'no_date',
+  'no_author',
+  'format',
+  'file_size',
+  'aspect',
+  'duplicate',
+  'exists',
+] as const;
+export type ImportCheck = (typeof IMPORT_CHECKS)[number];
+export type ImportWarning = ImportCheck;
 
-/** Size and capture date read from the file; undefined if the format is not supported by the browser. */
-export type ImageInfo = { width?: number; height?: number; takenAt?: Date };
+export const CHECK_MODES = ['off', 'warn', 'block'] as const;
+export type CheckMode = (typeof CHECK_MODES)[number];
 
-export type ImportWarning = 'small' | 'old' | 'duplicate' | 'exists';
+/** Groups of file formats for the rule of allowed formats; `other` are all formats outside the groups. */
+export const FORMAT_GROUPS = ['jpeg', 'tiff', 'raw', 'heic', 'png', 'webp', 'gif', 'video', 'other'] as const;
+export type FormatGroup = (typeof FORMAT_GROUPS)[number];
+
+/** Rules of the image guideline for new images, set by administrators; keep in sync with the server. */
+export type ImportRules = {
+  checks: Record<ImportCheck, CheckMode>;
+  minLongEdge: number;
+  maxAgeYears: number;
+  minFileSizeMb: number;
+  maxAspectRatio: number;
+  formats: FormatGroup[];
+  requirePhotographer: boolean;
+  minKeywords: number;
+};
+
+export const DEFAULT_IMPORT_RULES: ImportRules = {
+  checks: {
+    small: 'off',
+    old: 'off',
+    no_date: 'off',
+    no_author: 'off',
+    format: 'off',
+    file_size: 'off',
+    aspect: 'off',
+    duplicate: 'warn',
+    exists: 'warn',
+  },
+  minLongEdge: 3000,
+  maxAgeYears: 5,
+  minFileSizeMb: 1,
+  maxAspectRatio: 2.5,
+  formats: ['jpeg', 'tiff', 'raw'],
+  requirePhotographer: false,
+  minKeywords: 0,
+};
+
+export const getImportRules = () => request<ImportRules>('/imagepier/import/rules');
+
+export const updateImportRules = (rules: ImportRules) =>
+  request<ImportRules>('/admin/imagepier/import/rules', { method: 'PUT', body: JSON.stringify(rules) });
+
+/**
+Size, capture date and author read from the file. `metadata` tells whether the format's metadata could be read
+(JPEG); only then a missing date or author is reported.
+*/
+export type ImageInfo = { width?: number; height?: number; takenAt?: Date; author?: string; metadata?: boolean };
+
+const FORMAT_EXTENSIONS: Record<Exclude<FormatGroup, 'other'>, string[]> = {
+  jpeg: ['.jpg', '.jpeg', '.jpe'],
+  tiff: ['.tif', '.tiff'],
+  raw: [
+    '.3fr',
+    '.ari',
+    '.arw',
+    '.cap',
+    '.cin',
+    '.cr2',
+    '.cr3',
+    '.crw',
+    '.dcr',
+    '.dng',
+    '.erf',
+    '.fff',
+    '.iiq',
+    '.k25',
+    '.kdc',
+    '.mrw',
+    '.nef',
+    '.nrw',
+    '.orf',
+    '.ori',
+    '.pef',
+    '.psd',
+    '.raf',
+    '.raw',
+    '.rw2',
+    '.rwl',
+    '.sr2',
+    '.srf',
+    '.srw',
+    '.x3f',
+  ],
+  heic: ['.heic', '.heif', '.hif', '.avif'],
+  png: ['.png'],
+  webp: ['.webp'],
+  gif: ['.gif'],
+  video: [
+    '.3gp',
+    '.3gpp',
+    '.avi',
+    '.flv',
+    '.insv',
+    '.m2t',
+    '.m2ts',
+    '.m4v',
+    '.mkv',
+    '.mov',
+    '.mp4',
+    '.mpe',
+    '.mpeg',
+    '.mpg',
+    '.mts',
+    '.vob',
+    '.webm',
+    '.wmv',
+  ],
+};
+
+/** Format group of a file by its extension. */
+export const getFormatGroup = (fileName: string): FormatGroup => {
+  const name = fileName.toLowerCase();
+  for (const [group, extensions] of Object.entries(FORMAT_EXTENSIONS)) {
+    if (extensions.some((extension) => name.endsWith(extension))) {
+      return group as FormatGroup;
+    }
+  }
+  return 'other';
+};
+
+/** File as the checks of the image guideline see it. */
+export type ImportFile = { name: string; size: number; info: ImageInfo; duplicate: boolean; exists: boolean };
+
+const MEGABYTE = 1024 * 1024;
+
+/** Photos taken before this date are older than the given number of years. */
+export const getAgeLimit = (years: number, today: Date) =>
+  new Date(today.getFullYear() - years, today.getMonth(), today.getDate());
+
+const isViolated: Record<ImportCheck, (file: ImportFile, rules: ImportRules, today: Date) => boolean> = {
+  small: ({ info }, rules) => !!info.width && !!info.height && Math.max(info.width, info.height) < rules.minLongEdge,
+  old: ({ info }, rules, today) => !!info.takenAt && info.takenAt < getAgeLimit(rules.maxAgeYears, today),
+  no_date: ({ info }) => !!info.metadata && !info.takenAt,
+  no_author: ({ info }) => !!info.metadata && !info.author,
+  format: ({ name }, rules) => !rules.formats.includes(getFormatGroup(name)),
+  file_size: ({ size }, rules) => size < rules.minFileSizeMb * MEGABYTE,
+  aspect: ({ info }, rules) =>
+    !!info.width &&
+    !!info.height &&
+    Math.max(info.width, info.height) / Math.min(info.width, info.height) > rules.maxAspectRatio,
+  duplicate: ({ duplicate }) => duplicate,
+  exists: ({ exists }) => exists,
+};
+
+/** Checks of the image guideline a file does not meet; checks that are turned off are skipped. */
+export const getImportWarnings = (
+  file: ImportFile,
+  rules: ImportRules = DEFAULT_IMPORT_RULES,
+  today = new Date(),
+): ImportWarning[] =>
+  IMPORT_CHECKS.filter((check) => rules.checks[check] !== 'off' && isViolated[check](file, rules, today));
+
+/** Whether one of the warnings blocks the file from the import. */
+export const isBlocked = (warnings: ImportWarning[], rules: ImportRules) =>
+  warnings.some((warning) => rules.checks[warning] === 'block');
+
+/** Required details the import misses; keep in sync with the server. */
+export const getMissingImportDetails = (
+  rules: ImportRules,
+  details: { photographer?: unknown; keywords?: readonly string[] },
+) => {
+  const missing: Array<'photographer' | 'keywords'> = [];
+  if (rules.requirePhotographer && (typeof details.photographer !== 'string' || !details.photographer.trim())) {
+    missing.push('photographer');
+  }
+  if ((details.keywords?.length ?? 0) < rules.minKeywords) {
+    missing.push('keywords');
+  }
+  return missing;
+};
 
 /** File of the import page that is already in ImagePier; `areaId` is null for the user's own photos. */
 export type ImportMatch = { checksum: string; areaId: string | null; assetId?: string; trashed: boolean };
@@ -96,6 +276,11 @@ const readExif = (view: DataView, start: number): ImageInfo => {
     if (entry.tag === 0x01_32) {
       dateTime = readAscii(view, tiff + view.getUint32(entry.valueOffset, little), entry.count);
     }
+    // Artist and Copyright; texts of up to 4 bytes are stored in the entry itself.
+    if ((entry.tag === 0x01_3b || entry.tag === 0x82_98) && !info.author) {
+      const offset = entry.count > 4 ? tiff + view.getUint32(entry.valueOffset, little) : entry.valueOffset;
+      info.author = readAscii(view, offset, entry.count).trim() || undefined;
+    }
     if (entry.tag !== 0x87_69) {
       continue;
     }
@@ -128,7 +313,7 @@ export const readJpegInfo = (buffer: ArrayBuffer): ImageInfo => {
     return {};
   }
 
-  let info: ImageInfo = {};
+  let info: ImageInfo = { metadata: true };
   let offset = 2;
   while (offset + 4 <= view.byteLength) {
     if (view.getUint8(offset) !== 0xff) {
@@ -178,24 +363,6 @@ export const readImageInfo = async (file: File): Promise<ImageInfo> => {
   } catch {
     return {};
   }
-};
-
-/** Warnings of a file against the rules of the image guideline. */
-export const getImportWarnings = (info: ImageInfo, duplicate: boolean, exists: boolean): ImportWarning[] => {
-  const warnings: ImportWarning[] = [];
-  if (info.width && info.height && Math.max(info.width, info.height) < MIN_LONG_EDGE) {
-    warnings.push('small');
-  }
-  if (info.takenAt && info.takenAt.getFullYear() < MIN_YEAR) {
-    warnings.push('old');
-  }
-  if (duplicate) {
-    warnings.push('duplicate');
-  }
-  if (exists) {
-    warnings.push('exists');
-  }
-  return warnings;
 };
 
 const UMLAUTS: Record<string, string> = { ä: 'ae', ö: 'oe', ü: 'ue', ß: 'ss' };

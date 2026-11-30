@@ -1,4 +1,4 @@
-import { Body, Controller, HttpCode, HttpStatus, Post } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Get, HttpCode, HttpStatus, Post, Put } from '@nestjs/common';
 import { ApiExcludeController } from '@nestjs/swagger';
 import { createZodDto } from 'nestjs-zod';
 import z from 'zod';
@@ -6,6 +6,17 @@ import type { AuthDto } from 'src/dtos/auth.dto.js';
 import { Permission } from 'src/enum.js';
 import { getCachedAccessSettings } from 'src/imagepier/access-rules.js';
 import { recordAuditFor } from 'src/imagepier/audit.js';
+import {
+  CHECK_MODES,
+  FORMAT_GROUPS,
+  IMPORT_CHECKS,
+  MAX_AGE_YEARS,
+  MAX_ASPECT_RATIO,
+  MAX_FILE_SIZE_MB,
+  MAX_LONG_EDGE,
+  MAX_REQUIRED_KEYWORDS,
+  getMissingImportDetails,
+} from 'src/imagepier/import-rules.js';
 import { ImagePierKeywordService } from 'src/imagepier/keyword.service.js';
 import { MAX_KEYWORDS } from 'src/imagepier/keywords.js';
 import { ImagePierUsageRightsService } from 'src/imagepier/usage-rights.service.js';
@@ -37,6 +48,21 @@ const ImportCheckSchema = z.object({
 
 class ImportCheckDto extends createZodDto(ImportCheckSchema) {}
 
+const ImportRulesSchema = z.object({
+  checks: z
+    .object(Object.fromEntries(IMPORT_CHECKS.map((check) => [check, z.enum(CHECK_MODES)])))
+    .describe('Mode of every check: off, note or block'),
+  minLongEdge: z.int().min(1).max(MAX_LONG_EDGE).describe('Minimum long edge in pixels'),
+  maxAgeYears: z.int().min(1).max(MAX_AGE_YEARS).describe('Maximum age of a photo in years'),
+  minFileSizeMb: z.number().min(0.1).max(MAX_FILE_SIZE_MB).describe('Minimum file size in megabytes'),
+  maxAspectRatio: z.number().min(1).max(MAX_ASPECT_RATIO).describe('Maximum ratio of the long to the short edge'),
+  formats: z.array(z.enum(FORMAT_GROUPS)).max(FORMAT_GROUPS.length).describe('Allowed format groups'),
+  requirePhotographer: z.boolean().describe('The import needs a photographer'),
+  minKeywords: z.int().min(0).max(MAX_REQUIRED_KEYWORDS).describe('Minimum number of keywords of an import'),
+});
+
+class ImportRulesDto extends createZodDto(ImportRulesSchema) {}
+
 /**
 ImagePier import endpoint for tools that upload many assets (not part of Immich's public API specification).
 
@@ -58,6 +84,15 @@ export class ImagePierImportController {
   async importAssets(@Auth() auth: AuthDto, @Body() dto: ImportDto) {
     const { assetIds, areaId, keywords, usageRights } = dto;
 
+    // Required details of the image guideline, also for import tools.
+    const missing = getMissingImportDetails(await this.usageRightsService.getImportRules(), {
+      photographer: usageRights?.photographer,
+      keywords,
+    });
+    if (missing.length > 0) {
+      throw new BadRequestException(`The image guideline requires: ${missing.join(', ')}`);
+    }
+
     // The area comes first, so the release status follows the rules of the area.
     if (areaId) {
       await this.usageRightsService.moveToLibrary(auth, assetIds, areaId);
@@ -77,11 +112,31 @@ export class ImagePierImportController {
     return { count: assetIds.length };
   }
 
+  /** Rules of the image guideline checked by the import page. */
+  @Get('rules')
+  @Authenticated()
+  getRules() {
+    return this.usageRightsService.getImportRules();
+  }
+
   /** Files that are already in ImagePier (own photos or an area), so the import page can skip them. */
   @Post('check')
   @Authenticated({ permission: Permission.AssetUpload })
   @HttpCode(HttpStatus.OK)
   checkImport(@Auth() auth: AuthDto, @Body() dto: ImportCheckDto) {
     return this.usageRightsService.checkImport(auth, dto.checksums);
+  }
+}
+
+/** Rules of the image guideline, changed by administrators. */
+@ApiExcludeController()
+@Controller('admin/imagepier/import')
+export class ImagePierImportAdminController {
+  constructor(private usageRightsService: ImagePierUsageRightsService) {}
+
+  @Put('rules')
+  @Authenticated({ admin: true })
+  updateRules(@Body() dto: ImportRulesDto) {
+    return this.usageRightsService.updateImportRules(dto);
   }
 }

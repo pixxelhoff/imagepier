@@ -11,10 +11,14 @@
   import { ipt } from '#lib/imagepier/i18n.ts';
   import {
     buildFileName,
+    DEFAULT_IMPORT_RULES,
     checkImport,
+    getImportRules,
     getImportWarnings,
+    getMissingImportDetails,
     hashFile,
     importAssets,
+    isBlocked,
     readImageInfo,
     toImportCsv,
     toImportUsageRights,
@@ -22,12 +26,14 @@
     type FileNameParts,
     type ImageInfo,
     type ImportMatch,
+    type ImportRules,
     type ImportWarning,
   } from '#lib/imagepier/import.ts';
   import { getKeywords, type KeywordChange } from '#lib/imagepier/keywords.ts';
   import type { UsageRightsInput } from '#lib/imagepier/usage-rights.ts';
   import { authManager } from '#lib/managers/auth-manager.svelte.ts';
   import { uploadManager } from '#lib/managers/upload-manager.svelte.ts';
+  import { locale } from '#lib/stores/preferences.store.ts';
   import { downloadBlob } from '#lib/utils.ts';
   import { handleError } from '#lib/utils/handle-error.ts';
   import {
@@ -56,6 +62,8 @@
     checksum?: string;
     match?: ImportMatch;
     warnings: ImportWarning[];
+    /** A warning of the image guideline blocks the file from the import. */
+    blocked: boolean;
     selected: boolean;
     status: Status;
     note?: string;
@@ -69,6 +77,7 @@
   const UPLOAD_CONCURRENCY = 2;
 
   let access = $state<MyAccess>();
+  let rules = $state<ImportRules>(DEFAULT_IMPORT_RULES);
   let phase = $state<Phase>('select');
   let items = $state<Item[]>([]);
   let unsupported = $state(0);
@@ -92,6 +101,7 @@
     rightsCount > 0 ? $ipt('import_usage_rights_count', { count: rightsCount }) : $ipt('import_usage_rights_none'),
   );
   const keywordsLabel = $derived(keywords.length > 0 ? keywords.join(', ') : $ipt('import_keywords_none'));
+  const missingDetails = $derived(getMissingImportDetails(rules, { photographer: usageRights.photographer, keywords }));
   const doneCount = $derived(items.filter((item) => item.status === 'done').length);
   const failedCount = $derived(items.filter((item) => item.status === 'error').length);
 
@@ -124,6 +134,18 @@
 
   const getAreaName = (id: string | null) =>
     id === null ? $ipt('import_own_photos') : (access?.allAreas.find((area) => area.id === id)?.name ?? id);
+
+  const getWarningText = (item: Item, warning: ImportWarning) =>
+    warning === 'exists' && item.match
+      ? $ipt('import_exists_in', { area: getAreaName(item.match.areaId) })
+      : $ipt(`import_warning.${warning}`, {
+          px: rules.minLongEdge.toLocaleString($locale),
+          years: rules.maxAgeYears,
+          mb: rules.minFileSizeMb.toLocaleString($locale),
+          ratio: rules.maxAspectRatio.toLocaleString($locale),
+        });
+
+  const isBlocking = (warning: ImportWarning) => rules.checks[warning] === 'block';
 
   const getErrorMessage = (error: unknown) => {
     if (error instanceof ImagePierRequestError) {
@@ -182,6 +204,7 @@
         info,
         checksum,
         warnings: [],
+        blocked: false,
         selected: false,
         status: 'waiting',
       });
@@ -203,6 +226,8 @@
       checkFailed = true;
     }
 
+    // Administrators may have changed the rules since the page was opened.
+    rules = await getImportRules().catch(() => DEFAULT_IMPORT_RULES);
     const seen = new SvelteSet<string>();
     for (const item of list) {
       const duplicate = !!item.checksum && seen.has(item.checksum);
@@ -210,7 +235,11 @@
         seen.add(item.checksum);
         item.match = matches.get(item.checksum);
       }
-      item.warnings = getImportWarnings(item.info, duplicate, !!item.match);
+      item.warnings = getImportWarnings(
+        { name: item.file.name, size: item.file.size, info: item.info, duplicate, exists: !!item.match },
+        rules,
+      );
+      item.blocked = isBlocked(item.warnings, rules);
       item.selected = item.warnings.length === 0;
     }
 
@@ -225,7 +254,7 @@
 
   const select = (mode: 'all' | 'none' | 'valid') => {
     for (const item of items) {
-      item.selected = mode === 'all' || (mode === 'valid' && item.warnings.length === 0);
+      item.selected = !item.blocked && (mode === 'all' || (mode === 'valid' && item.warnings.length === 0));
     }
   };
 
@@ -272,7 +301,7 @@
 
   const startImport = async () => {
     const list = selectedItems;
-    if (list.length === 0 || !areaId) {
+    if (list.length === 0 || !areaId || missingDetails.length > 0) {
       return;
     }
 
@@ -418,7 +447,7 @@
                   id="imagepier-import-{index}"
                   size="tiny"
                   checked={item.selected}
-                  disabled={phase !== 'review'}
+                  disabled={phase !== 'review' || item.blocked}
                   onCheckedChange={(value) => (item.selected = value)}
                 />
               </td>
@@ -431,11 +460,13 @@
               </td>
               <td class="p-2 text-xs">
                 {#each item.warnings as warning (warning)}
-                  <div class="text-amber-700 dark:text-amber-400">
-                    {warning === 'exists' && item.match
-                      ? $ipt('import_exists_in', { area: getAreaName(item.match.areaId) })
-                      : $ipt(`import_warning.${warning}`)}
-                  </div>
+                  {#if isBlocking(warning)}
+                    <div class="text-red-700 dark:text-red-400">
+                      {getWarningText(item, warning)} – {$ipt('import_blocked')}
+                    </div>
+                  {:else}
+                    <div class="text-amber-700 dark:text-amber-400">{getWarningText(item, warning)}</div>
+                  {/if}
                 {/each}
                 {#if item.note}
                   <div class="text-red-700 dark:text-red-400">{item.note}</div>
@@ -486,8 +517,12 @@
           <Text size="small" color="muted">{$ipt('import_name_example', { name: example })}</Text>
         {/if}
 
+        {#each missingDetails as detail (detail)}
+          <HelperText color="danger">{$ipt(`import_required.${detail}`, { count: rules.minKeywords })}</HelperText>
+        {/each}
+
         <div class="flex flex-wrap gap-2">
-          <Button onclick={startImport} disabled={selectedItems.length === 0 || !areaId}>
+          <Button onclick={startImport} disabled={selectedItems.length === 0 || !areaId || missingDetails.length > 0}>
             {$ipt('import_start', { count: selectedItems.length })}
           </Button>
           <Button variant="ghost" onclick={reset}>{$ipt('import_new')}</Button>

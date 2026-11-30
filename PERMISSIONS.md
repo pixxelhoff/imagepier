@@ -44,6 +44,7 @@ Every area should have at least one media manager. *Administration → Areas* ma
 | Download blocked photos | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ✅ |
 | Edit description and metadata | ❌ | ❌ | ❌ | 👤 | ✅ | ✅ | ✅ |
 | Move to another area ¹ | ❌ | ❌ | ❌ | ❌ | ✅ | ✅ | ✅ |
+| Move to own photos (to park them) ² | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ✅ |
 | Move to the trash and restore | ❌ | ❌ | ❌ | 👤 | ✅ | ✅ | ✅ |
 | See the trash of the area | ❌ | ❌ | ❌ | 👤 | ✅ | ✅ | ✅ |
 | Delete permanently | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ✅ |
@@ -51,6 +52,8 @@ Every area should have at least one media manager. *Administration → Areas* ma
 | Publish in website galleries | ❌ | ❌ | ❌ | ❌ | ✅ | ✅ | ✅ |
 
 ¹ The person needs the level *Editor* or higher in both areas.
+
+² The photos leave the area and only the person sees them; they can be assigned to an area again later.
 
 Administration (users, roles, areas, keyword list, channels, settings, the trash of all areas and the audit log) is for
 administrators only. Everybody can assign keywords to their own photos. Once a keyword list exists, only

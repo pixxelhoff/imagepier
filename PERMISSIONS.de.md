@@ -46,6 +46,7 @@ ohne.
 | Gesperrte Fotos herunterladen | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ✅ |
 | Beschreibung und Metadaten bearbeiten | ❌ | ❌ | ❌ | 👤 | ✅ | ✅ | ✅ |
 | In einen anderen Bereich verschieben ¹ | ❌ | ❌ | ❌ | ❌ | ✅ | ✅ | ✅ |
+| In eigene Fotos verschieben (zwischenparken) ² | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ✅ |
 | In den Papierkorb verschieben und wiederherstellen | ❌ | ❌ | ❌ | 👤 | ✅ | ✅ | ✅ |
 | Papierkorb des Bereichs sehen | ❌ | ❌ | ❌ | 👤 | ✅ | ✅ | ✅ |
 | Endgültig löschen | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ✅ |
@@ -53,6 +54,8 @@ ohne.
 | In Website-Galerien veröffentlichen | ❌ | ❌ | ❌ | ❌ | ✅ | ✅ | ✅ |
 
 ¹ Die Person braucht in beiden Bereichen mindestens die Stufe *Bearbeiter*.
+
+² Die Fotos verlassen den Bereich und nur die Person sieht sie; später können sie wieder einem Bereich zugewiesen werden.
 
 Die Administration (Benutzer, Rollen, Bereiche, Schlagwortliste, Kanäle, Einstellungen, der Papierkorb aller Bereiche und das
 Audit-Log) ist nur für Administrator/innen. Eigenen Fotos kann jeder Schlagworte zuweisen. Sobald eine

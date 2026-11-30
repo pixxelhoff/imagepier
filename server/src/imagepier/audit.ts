@@ -16,6 +16,7 @@ export const AUDIT_ACTIONS = [
   'usage_rights',
   'usage_rights_confirm',
   'library_move',
+  'library_private',
   'trash',
   'restore',
   'delete',

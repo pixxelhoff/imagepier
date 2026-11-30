@@ -78,8 +78,11 @@ albums, face and object search, mobile apps – and adds what teams need to work
 ### 📥 Import
 
 - **Import page** – *Import* in the sidebar (level editor): choose a folder or files and check them against the image
-  guideline – long edge at least 3,000 px, taken 2021 or later, duplicates in the selection, files already in
-  ImagePier. Files with a note are deselected. Then set area, keywords and usage rights for all files at once, name
+  guideline. By default it notes duplicates in the selection and files already in ImagePier. Administrators turn
+  on further checks on the import page: minimum long edge, maximum age in years, missing capture date, photographer
+  or copyright in the metadata, allowed file formats, minimum file size and aspect ratio. Each check is a note
+  (the file is deselected) or a block (the file cannot be imported), and an import can require a photographer and a
+  minimum number of keywords. Then set area, keywords and usage rights for all files at once, name
   them by a scheme (`topic-subject-place-year-c-author-001.jpg`) and upload them. The original files stay unchanged;
   a log can be downloaded as CSV.
 - **Release status** – media managers set it directly; for everybody else imported photos are *in review*.
@@ -124,7 +127,8 @@ albums, face and object search, mobile apps – and adds what teams need to work
   without a media manager are marked, and areas that still contain images cannot be removed. Each media library
   asset shows its area, and the usage rights search works per area.
 - **Assign to area** – own assets can be assigned to an area with the level *Editor* or higher (selection menu or
-  the menu of a single photo); editors can also upload directly in the view of an area.
+  the menu of a single photo); editors can also upload directly in the view of an area. Media managers can also
+  move assets of their area into their own photos, e.g. to park them for a while.
 - **Approving usage rights** – usage rights entered by editors stay *in review* until a media manager of the area
   (or an administrator) decides the release status. Only approved usage rights count for website galleries.
 - **People across areas** – the media library and all areas share one face recognition: a person is recognized in
