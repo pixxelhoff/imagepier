@@ -10,7 +10,7 @@
 <p align="center">
   <a href="../LICENSE"><img src="https://img.shields.io/badge/License-AGPL_v3-3F51B5?style=for-the-badge" alt="Lizenz: AGPL v3"></a>
   <a href="https://github.com/immich-app/immich"><img src="https://img.shields.io/badge/based_on-Immich_v3.4.2-4250af?style=for-the-badge" alt="Basiert auf Immich v3.4.2"></a>
-  <img src="https://img.shields.io/badge/status-in_development-e0a100?style=for-the-badge" alt="Status: in Entwicklung">
+  <img src="https://img.shields.io/badge/status-in_use-2e7d32?style=for-the-badge" alt="Status: im Einsatz">
   <a href="https://github.com/pixxelhoff/imagepier/pkgs/container/imagepier-server"><img src="https://img.shields.io/badge/image-ghcr.io-a66cff?style=for-the-badge" alt="Container-Image auf ghcr.io"></a>
 </p>
 
@@ -25,12 +25,6 @@
 </p>
 
 ---
-
-> [!WARNING]
-> **ImagePier wird noch aktiv entwickelt und ist noch nicht für den Produktivbetrieb empfohlen.**
-> Funktionen, Berechtigungen und Datenstrukturen können sich zwischen Releases noch ändern, und Updates können
-> manuelle Schritte erfordern. Probiere ImagePier mit Beispielfotos auf einer Testinstallation aus und sichere
-> Datenbank und Bibliothek.
 
 ImagePier behält alles, was [Immich](https://github.com/immich-app/immich) ausmacht – schnelle Uploads, Zeitleiste,
 Alben, Gesichter- und Objektsuche, Mobil-Apps – und ergänzt, was Teams für die professionelle Arbeit mit Fotos
@@ -241,7 +235,7 @@ ImagePier ersetzt nur den **Server**-Container von Immich. Maschinelles Lernen, 
 offiziellen Immich-Images, und vorhandene Immich-Daten werden so verwendet, wie sie sind.
 
 > [!IMPORTANT]
-> Verwende ein ImagePier-Release, das zu deiner aktuellen Immich-Version passt (z. B. `v3.4.2-ip.62` für Immich
+> Verwende ein ImagePier-Release, das zu deiner aktuellen Immich-Version passt (z. B. `v3.4.2-ip.67` für Immich
 > `v3.4.2`). Ein Downgrade von Immich wird nicht unterstützt. Lege vor dem Wechsel immer eine Datenbanksicherung an.
 
 1. Ausgangspunkt ist eine funktionierende
@@ -250,7 +244,7 @@ offiziellen Immich-Images, und vorhandene Immich-Daten werden so verwendet, wie 
 
    ```bash
    IMMICH_VERSION=v3.4.2
-   IMAGEPIER_VERSION=v3.4.2-ip.62
+   IMAGEPIER_VERSION=v3.4.2-ip.67
    IMAGEPIER_LANGUAGE=de   # Sprache der Nutzungsrechte-Tags und Benachrichtigungen: en, de
    # optional: E-Mail und Name des Kontos der Mediendatenbank (wird beim ersten Start angelegt)
    # IMAGEPIER_LIBRARY_EMAIL=media-library@imagepier.local
@@ -309,7 +303,7 @@ bleiben in den Bereichskonten – siehe [DIFFERENCES.md](../DIFFERENCES.md#switc
 
 | Tag | Bedeutung |
 |---|---|
-| `v3.4.2-ip.62` | ImagePier-Release 62 auf Basis von Immich `v3.4.2` |
+| `v3.4.2-ip.67` | ImagePier-Release 67 auf Basis von Immich `v3.4.2` |
 | `release` | neuestes ImagePier-Release |
 | `edge` | neuester Build des Branches `imagepier` – nur zum Testen |
 
