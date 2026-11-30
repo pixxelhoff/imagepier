@@ -151,9 +151,10 @@ when access rules change.
   `POST /api/imagepier/import/check` (permission `asset.upload`) which files already exist in the own photos or an
   area (asset ids only for visible areas). Files are uploaded with `POST /api/assets` under the new name and imported
   in batches of 20 with the import endpoint. The rules of the image guideline are stored in `system_metadata`
-  (`imagepier.import-rules`, `import-rules.ts`): a mode per check (`off`, `warn`, `block`) with its limit (long edge,
+  (`imagepier.import-rules`, `import-rules.ts`): the roles that may use the import tool besides administrators
+  (`importRoles`, checked by the import and check endpoints), a mode per check (`off`, `warn`, `block`) with its limit (long edge,
   age in years, file size, aspect ratio, allowed format groups) and required details (photographer, minimum keywords).
-  `GET /api/imagepier/import/rules`, `PUT /api/admin/imagepier/import/rules` (admins, form on the import page). The
+  `GET /api/imagepier/import/rules`, `PUT /api/admin/imagepier/import/rules` (admins, *Administration → Image guideline*). The
   page checks the files in the browser (EXIF of JPEG files; missing date or author only where the metadata could be
   read); the import endpoint also rejects imports without the required details, so tools follow them too.
 - Further usage rights fields: `title`, `altText` (written into downloads as `XMP-dc:Title`, `IPTC:ObjectName`,
@@ -264,6 +265,22 @@ when access rules change.
   `GET|PUT /api/admin/imagepier/audit/settings`, `GET /api/imagepier/library/trash` (areas where the user is editor;
   admins see all areas). The trash is shown in Administration → Trash (admins) and at `/media-library/trash`
   (editors and media managers of their areas).
+
+## Two-factor sign-in – technical overview
+
+- TOTP after RFC 6238 (SHA-1, 6 digits, 30 seconds, one step of drift) in `server/src/imagepier/two-factor.ts`,
+  without additional dependencies. Settings and secrets in `system_metadata` (`imagepier.two-factor`):
+  `requiredRoles`, `overrides` (`required` / `exempt` per user id) and `users` (`secret`, `pending`, `lastStep`).
+  Secrets are only sent to the client once while setting up.
+- `AuthService.login` calls `checkLoginSecondFactor` after the password check. Accounts that need a code get a 401
+  with `twoFactor: 'code' | 'setup'` (with secret and `otpauth://` link while setting up). The web sign-in page then
+  sends email, password and code to `POST /api/imagepier/auth/login`. The mobile apps only show the message.
+- A code is accepted once (`lastStep`); five wrong codes lock the account for five minutes (in memory of the API
+  worker). Changes run one after the other (`runExclusive`).
+- Passkey and OAuth sign-ins are not affected.
+- Endpoints: `GET /api/imagepier/two-factor`, `POST /api/imagepier/two-factor/setup|enable|disable`,
+  `GET /api/admin/imagepier/two-factor`, `PUT /api/admin/imagepier/two-factor/roles`,
+  `PUT|DELETE /api/admin/imagepier/two-factor/users/:id`. Changes are recorded in the audit log (`two_factor`).
 
 ## Branding – technical overview
 

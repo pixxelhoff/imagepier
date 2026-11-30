@@ -55,6 +55,9 @@ Every area should have at least one media manager. *Administration → Areas* ma
 
 ² The photos leave the area and only the person sees them; they can be assigned to an area again later.
 
+The import tool needs the level *Editor* in an area; administrators choose under *Administration → Image guideline*
+which roles may use it.
+
 Administration (users, roles, areas, keyword list, channels, settings, the trash of all areas and the audit log) is for
 administrators only. Everybody can assign keywords to their own photos. Once a keyword list exists, only
 administrators create new tags. Immich's own tag feature (tag page, tag panel) is available to administrators only.
@@ -111,4 +114,11 @@ for everybody else new photos are *in review*.
 ### Mobile apps
 
 The official Immich apps show the areas a person has a level in (through Immich's partner sharing). All permissions
-are checked on the server, so the apps cannot do more than the web app.
+are checked on the server, so the apps cannot do more than the web app. Accounts with two-factor sign-in cannot sign
+in in the apps with a password, because the apps cannot ask for the code.
+
+### Two-factor sign-in
+
+Administrators decide under *Administration → Security* which roles must use two-factor sign-in, and require or
+exempt single persons on their page. Everybody else can turn it on in the account settings; only accounts that are
+not required to use it can turn it off again. Administrators reset it after a lost phone.

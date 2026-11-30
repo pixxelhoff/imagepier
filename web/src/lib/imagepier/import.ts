@@ -1,4 +1,4 @@
-import { request } from '#lib/imagepier/access.ts';
+import { request, type AssignableRole, type Role } from '#lib/imagepier/access.ts';
 import { toCsv } from '#lib/imagepier/csv.ts';
 import {
   applyChannels,
@@ -34,6 +34,8 @@ export type FormatGroup = (typeof FORMAT_GROUPS)[number];
 
 /** Rules of the image guideline for new images, set by administrators; keep in sync with the server. */
 export type ImportRules = {
+  /** Roles that may use the import tool besides administrators. */
+  importRoles: AssignableRole[];
   checks: Record<ImportCheck, CheckMode>;
   minLongEdge: number;
   maxAgeYears: number;
@@ -45,6 +47,7 @@ export type ImportRules = {
 };
 
 export const DEFAULT_IMPORT_RULES: ImportRules = {
+  importRoles: ['staff', 'external'],
   checks: {
     small: 'off',
     old: 'off',
@@ -64,6 +67,10 @@ export const DEFAULT_IMPORT_RULES: ImportRules = {
   requirePhotographer: false,
   minKeywords: 0,
 };
+
+/** Administrators can always import; other roles only if the administrators allowed it. */
+export const canUseImport = (rules: ImportRules, role: Role) =>
+  role === 'admin' || (rules.importRoles as Role[]).includes(role);
 
 export const getImportRules = () => request<ImportRules>('/imagepier/import/rules');
 

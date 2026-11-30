@@ -44,6 +44,7 @@ brauchen:
 - 📥 **Eine Import-Seite**, die ganze Ordner vor dem Hochladen gegen eine Bild-Richtlinie prüft
 - 🌐 **Öffentliche Website-Galerien**, die nur zur Veröffentlichung freigegebene Bilder zeigen
 - 📋 **Ein Audit-Log** über Uploads, Downloads und Änderungen
+- 🔐 **Zwei-Faktor-Anmeldung** mit Authenticator-App, vorgeschrieben pro Rolle oder pro Person
 
 > [!NOTE]
 > ImagePier ist ein unabhängiger Fork und **steht in keiner Verbindung zum Immich-Team und wird von ihm nicht
@@ -84,9 +85,10 @@ brauchen:
 
 ### 📥 Import
 
-- **Import-Seite** – *Import* in der Seitenleiste (Stufe Bearbeiter): Ordner oder Dateien wählen und gegen die
-  Bild-Richtlinie prüfen. Standardmäßig gibt es Hinweise auf Dubletten in der Auswahl und auf Dateien, die schon in
-  ImagePier sind. Weitere Prüfungen schalten Administratoren auf der Import-Seite ein: Mindestlänge der langen
+- **Import-Seite** – *Import* in der Seitenleiste (Stufe Bearbeiter; unter *Administration → Bild-Richtlinie* legen
+  Administratoren fest, welche Rollen sie nutzen dürfen, z. B. nicht Externe): Ordner oder Dateien wählen und gegen
+  die Bild-Richtlinie prüfen. Standardmäßig gibt es Hinweise auf Dubletten in der Auswahl und auf Dateien, die schon
+  in ImagePier sind. Weitere Prüfungen schalten Administratoren dort für alle Nutzer ein: Mindestlänge der langen
   Kante, Höchstalter in Jahren, fehlendes Aufnahmedatum, Fotograf oder Copyright in den Metadaten, erlaubte
   Dateiformate, Mindest-Dateigröße und Seitenverhältnis. Jede Prüfung ist ein Hinweis (die Datei ist abgewählt) oder eine Sperre (die Datei kann
   nicht importiert werden), und ein Import kann einen Fotografen und eine Mindestanzahl Schlagworte verlangen.
@@ -205,6 +207,18 @@ Zeitraum, mit CSV-Export.
 - **Downloads** – standardmäßig nur gezählt. Das Speichern, wer heruntergeladen hat, lässt sich einschalten; das
   erfasst Verhalten von Beschäftigten, also vorher mit Betriebsrat und Datenschutzbeauftragten abstimmen.
 - **Anmeldungen** – optional, standardmäßig aus.
+
+### 🔐 Zwei-Faktor-Anmeldung
+
+- **Code einer Authenticator-App** (TOTP, z. B. Microsoft oder Google Authenticator) nach dem Passwort.
+- **Pflicht pro Rolle** unter *Administration → Sicherheit* (Administratoren, Mitarbeitende, Externe – z. B. nicht für
+  externe Fotografen); auf der Seite einer Person unter *Benutzer* zusätzlich **pro Person vorgeschrieben oder
+  ausgenommen**, mit Zurücksetzen nach verlorenem Handy.
+- Wer sie nutzen muss, richtet sie bei der **nächsten Anmeldung** ein (QR-Code und Schlüssel); alle anderen können
+  sie in den Kontoeinstellungen freiwillig einschalten.
+- Nach fünf falschen Codes wartet das Konto fünf Minuten; jeder Code gilt nur einmal.
+- **Mobil-App:** Die Immich-Apps können den Code nicht abfragen; Konten mit Zwei-Faktor-Anmeldung melden sich daher
+  im Browser an. Die Anmeldung mit Passkey ist nicht betroffen, ein Passkey ist selbst ein zweiter Faktor.
 
 ### 🎨 Eigenes Aussehen
 

@@ -26,6 +26,7 @@ export const AUDIT_ACTIONS = [
   'user_delete',
   'login',
   'gallery',
+  'two_factor',
 ] as const;
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
 

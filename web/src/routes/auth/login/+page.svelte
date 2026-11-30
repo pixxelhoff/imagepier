@@ -1,5 +1,8 @@
 <script lang="ts">
   import AuthPageLayout from '#lib/components/layouts/AuthPageLayout.svelte';
+  import TwoFactorLoginFields from '#lib/imagepier/TwoFactorLoginFields.svelte';
+  import { ipt } from '#lib/imagepier/i18n.ts';
+  import { getTwoFactorChallenge, loginWithCode, type TwoFactorChallenge } from '#lib/imagepier/two-factor.ts';
   import { eventManager } from '#lib/managers/event-manager.svelte.ts';
   import { MutationCancelledError, createPreloadedQuery } from '#lib/queries/client.ts';
   import { getPublicConfigQuery } from '#lib/queries/config-public.query.ts';
@@ -30,6 +33,9 @@
   let oauthError = $state('');
   let loading = $state(false);
   let oauthLoading = $state(true);
+  // ImagePier: second step of the sign-in with the code of an authenticator app
+  let twoFactor = $state<TwoFactorChallenge>();
+  let code = $state('');
 
   const queries = {
     publicConfig: createPreloadedQuery(getPublicConfigQuery),
@@ -125,12 +131,37 @@
     try {
       errorMessage = '';
       loading = true;
-      const user = await login({ loginCredentialDto: { email, password } });
+      const user = twoFactor
+        ? await loginWithCode(email, password, code)
+        : await login({ loginCredentialDto: { email, password } });
       await onLogin(user);
     } catch (error) {
+      const challenge = getTwoFactorChallenge(error);
+      if (challenge) {
+        showTwoFactor(challenge);
+        return;
+      }
       errorMessage = getServerErrorMessage(error) || $t('errors.incorrect_email_or_password');
       loading = false;
     }
+  };
+
+  const showTwoFactor = (challenge: TwoFactorChallenge) => {
+    twoFactor = { ...challenge, secret: challenge.secret ?? twoFactor?.secret, uri: challenge.uri ?? twoFactor?.uri };
+    code = '';
+    errorMessage = '';
+    if (challenge.locked) {
+      errorMessage = $ipt('two_factor_locked');
+    } else if (challenge.invalid) {
+      errorMessage = $ipt('two_factor_invalid');
+    }
+    loading = false;
+  };
+
+  const cancelTwoFactor = () => {
+    twoFactor = undefined;
+    code = '';
+    errorMessage = '';
   };
 
   const handleOAuthLogin = async () => {
@@ -175,13 +206,17 @@
           <Alert color="danger" title={errorMessage} closable />
         {/if}
 
-        <Field label={$t('email')} required="indicator">
-          <Input id="email" name="email" type="email" autocomplete="email" bind:value={email} />
-        </Field>
+        {#if twoFactor}
+          <TwoFactorLoginFields challenge={twoFactor} bind:code onCancel={cancelTwoFactor} />
+        {:else}
+          <Field label={$t('email')} required="indicator">
+            <Input id="email" name="email" type="email" autocomplete="email" bind:value={email} />
+          </Field>
 
-        <Field label={$t('password')} required="indicator">
-          <PasswordInput id="password" bind:value={password} autocomplete="current-password" />
-        </Field>
+          <Field label={$t('password')} required="indicator">
+            <PasswordInput id="password" bind:value={password} autocomplete="current-password" />
+          </Field>
+        {/if}
 
         <Button type="submit" size="large" shape="round" fullWidth {loading} class="mt-6">{$t('to_login')}</Button>
       </form>

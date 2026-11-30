@@ -368,6 +368,10 @@ const en = {
   import_rules_description:
     'The import page checks new files against these rules. A note leaves the file unselected but it can be chosen again; a block keeps it out of the import.',
   import_rules_mode: 'Rule',
+  import_roles: 'Import tool allowed for',
+  import_roles_hint:
+    'Administrators can always import. Importing into an area also needs the level editor there. The rules below apply to all imports.',
+  import_not_allowed: 'The import tool is not available for your role. Please contact an administrator.',
   import_rules_required: 'Required details for every import',
   import_rules_require_photographer: 'Photographer must be set in the usage rights',
   import_rules_min_keywords: 'Minimum number of keywords (0 = none)',
@@ -448,6 +452,46 @@ const en = {
   'import_status.uploading': 'Uploading',
   'import_status.done': 'Imported',
   'import_status.error': 'Error',
+  two_factor_title: 'Two-factor sign-in',
+  two_factor_description: 'Sign in with a code from an authenticator app in addition to the password',
+  two_factor_code: 'Code from the authenticator app',
+  two_factor_code_hint: 'Enter the six-digit code from your authenticator app.',
+  two_factor_setup_login:
+    'Your account requires two-factor sign-in. Scan the QR code with an authenticator app (e.g. Microsoft or Google Authenticator) or enter the key, then enter the code it shows.',
+  two_factor_back: 'Back',
+  two_factor_invalid: 'The code is not valid. Please try again.',
+  two_factor_locked: 'Too many wrong codes. Please wait a few minutes.',
+  two_factor_enabled: 'Two-factor sign-in is on.',
+  two_factor_disabled_status: 'Two-factor sign-in is off.',
+  two_factor_required_hint: 'Two-factor sign-in is required for your account.',
+  two_factor_app_hint: 'The mobile app cannot ask for the code: with two-factor sign-in, sign in in the browser.',
+  two_factor_setup: 'Set up',
+  two_factor_setup_hint:
+    'Scan the QR code with an authenticator app or enter the key, then confirm with the code it shows.',
+  two_factor_confirm: 'Confirm',
+  two_factor_turn_off: 'Turn off',
+  two_factor_turn_off_hint: 'Enter a current code to turn it off.',
+  two_factor_saved: 'Two-factor sign-in turned on',
+  two_factor_removed: 'Two-factor sign-in turned off',
+  two_factor_failed: 'The code is not valid or the change failed.',
+  two_factor_load_failed: 'Unable to load two-factor sign-in',
+  security_title: 'Security',
+  two_factor_roles: 'Two-factor sign-in required for',
+  two_factor_roles_hint:
+    'Accounts of these roles set up two-factor sign-in at their next sign-in. Everybody else can turn it on in the account settings. Single users are required or exempted on their page under Users.',
+  two_factor_roles_saved: 'Two-factor sign-in rules saved',
+  two_factor_save_failed: 'Unable to save two-factor sign-in',
+  two_factor_override: 'Rule',
+  'two_factor_override.role': 'As the role',
+  'two_factor_override.required': 'Required',
+  'two_factor_override.exempt': 'Exempt',
+  two_factor_user_enabled: 'Set up',
+  two_factor_user_not_enabled: 'Not set up',
+  two_factor_reset: 'Reset',
+  two_factor_reset_hint:
+    'Reset two-factor sign-in, e.g. after a lost phone? If it is required, the person sets it up again at the next sign-in.',
+  two_factor_reset_done: 'Two-factor sign-in reset',
+  'audit.two_factor': 'Two-factor sign-in changed',
 };
 
 export type ImagePierMessageKey = keyof typeof en;
@@ -818,6 +862,11 @@ const de: Record<ImagePierMessageKey, string> = {
   import_rules_description:
     'Die Import-Seite prüft neue Dateien gegen diese Regeln. Bei einem Hinweis ist die Datei abgewählt, kann aber wieder ausgewählt werden; eine Sperre hält sie aus dem Import heraus.',
   import_rules_mode: 'Regel',
+  import_roles: 'Import-Werkzeug freigegeben für',
+  import_roles_hint:
+    'Administratoren können immer importieren. Für den Import in einen Bereich braucht man dort außerdem die Stufe Bearbeiter. Die Regeln darunter gelten für alle Importe.',
+  import_not_allowed:
+    'Das Import-Werkzeug ist für deine Rolle nicht freigegeben. Bitte wende dich an einen Administrator.',
   import_rules_required: 'Pflichtangaben für jeden Import',
   import_rules_require_photographer: 'Fotograf muss in den Nutzungsrechten angegeben sein',
   import_rules_min_keywords: 'Mindestanzahl Schlagworte (0 = keine)',
@@ -899,6 +948,47 @@ const de: Record<ImagePierMessageKey, string> = {
   'import_status.uploading': 'Wird hochgeladen',
   'import_status.done': 'Importiert',
   'import_status.error': 'Fehler',
+  two_factor_title: 'Zwei-Faktor-Anmeldung',
+  two_factor_description: 'Zusätzlich zum Passwort mit einem Code aus einer Authenticator-App anmelden',
+  two_factor_code: 'Code aus der Authenticator-App',
+  two_factor_code_hint: 'Gib den sechsstelligen Code aus deiner Authenticator-App ein.',
+  two_factor_setup_login:
+    'Für dein Konto ist die Zwei-Faktor-Anmeldung vorgeschrieben. Scanne den QR-Code mit einer Authenticator-App (z. B. Microsoft oder Google Authenticator) oder tippe den Schlüssel ab und gib dann den angezeigten Code ein.',
+  two_factor_back: 'Zurück',
+  two_factor_invalid: 'Der Code ist ungültig. Bitte versuche es erneut.',
+  two_factor_locked: 'Zu viele falsche Codes. Bitte warte ein paar Minuten.',
+  two_factor_enabled: 'Die Zwei-Faktor-Anmeldung ist eingeschaltet.',
+  two_factor_disabled_status: 'Die Zwei-Faktor-Anmeldung ist ausgeschaltet.',
+  two_factor_required_hint: 'Für dein Konto ist die Zwei-Faktor-Anmeldung vorgeschrieben.',
+  two_factor_app_hint:
+    'Die Mobil-App kann den Code nicht abfragen: Mit Zwei-Faktor-Anmeldung meldest du dich im Browser an.',
+  two_factor_setup: 'Einrichten',
+  two_factor_setup_hint:
+    'Scanne den QR-Code mit einer Authenticator-App oder tippe den Schlüssel ab und bestätige mit dem angezeigten Code.',
+  two_factor_confirm: 'Bestätigen',
+  two_factor_turn_off: 'Ausschalten',
+  two_factor_turn_off_hint: 'Zum Ausschalten einen aktuellen Code eingeben.',
+  two_factor_saved: 'Zwei-Faktor-Anmeldung eingeschaltet',
+  two_factor_removed: 'Zwei-Faktor-Anmeldung ausgeschaltet',
+  two_factor_failed: 'Der Code ist ungültig oder die Änderung ist fehlgeschlagen.',
+  two_factor_load_failed: 'Die Zwei-Faktor-Anmeldung konnte nicht geladen werden',
+  security_title: 'Sicherheit',
+  two_factor_roles: 'Zwei-Faktor-Anmeldung vorgeschrieben für',
+  two_factor_roles_hint:
+    'Konten dieser Rollen richten die Zwei-Faktor-Anmeldung bei der nächsten Anmeldung ein. Alle anderen können sie in den Kontoeinstellungen freiwillig einschalten. Einzelne Personen verpflichtest oder befreist du auf ihrer Seite unter Benutzer.',
+  two_factor_roles_saved: 'Regeln der Zwei-Faktor-Anmeldung gespeichert',
+  two_factor_save_failed: 'Die Zwei-Faktor-Anmeldung konnte nicht gespeichert werden',
+  two_factor_override: 'Regel',
+  'two_factor_override.role': 'Wie die Rolle',
+  'two_factor_override.required': 'Vorgeschrieben',
+  'two_factor_override.exempt': 'Ausgenommen',
+  two_factor_user_enabled: 'Eingerichtet',
+  two_factor_user_not_enabled: 'Nicht eingerichtet',
+  two_factor_reset: 'Zurücksetzen',
+  two_factor_reset_hint:
+    'Zwei-Faktor-Anmeldung zurücksetzen, z. B. nach einem verlorenen Handy? Wenn sie vorgeschrieben ist, richtet die Person sie bei der nächsten Anmeldung neu ein.',
+  two_factor_reset_done: 'Zwei-Faktor-Anmeldung zurückgesetzt',
+  'audit.two_factor': 'Zwei-Faktor-Anmeldung geändert',
 };
 
 const messages: Record<string, Record<ImagePierMessageKey, string>> = { en, de };

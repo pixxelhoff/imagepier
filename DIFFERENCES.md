@@ -44,6 +44,8 @@ two. Who may do what is described in [PERMISSIONS.md](PERMISSIONS.md); technical
   guideline, renames the files by a scheme and uploads them with area, keywords and usage rights.
 - **Trash of all areas** – *Administration → Trash* for administrators; *Trash of the areas* in the sidebar for editors
   and media managers.
+- **Two-factor sign-in** – code of an authenticator app after the password, required per role or per person
+  (*Administration → Security*). Accounts with two-factor sign-in cannot sign in in the mobile apps with a password.
 - **Daily license check** – expiring and expired licenses are marked; owners are notified.
 
 ## Look and texts

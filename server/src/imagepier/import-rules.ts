@@ -1,3 +1,5 @@
+import { ASSIGNABLE_ROLES, type AssignableRole, type Role } from 'src/imagepier/access-rules.js';
+
 /**
 Rules of the image guideline that the import page checks before uploading. Duplicates and files already in ImagePier
 are a note by default, all other checks are off until administrators make them a note (the file stays selectable) or
@@ -27,6 +29,8 @@ export const FORMAT_GROUPS = ['jpeg', 'tiff', 'raw', 'heic', 'png', 'webp', 'gif
 export type FormatGroup = (typeof FORMAT_GROUPS)[number];
 
 export type ImportRules = {
+  /** Roles that may use the import tool besides administrators. */
+  importRoles: AssignableRole[];
   checks: Record<ImportCheck, CheckMode>;
   /** Minimum length of the long edge in pixels. */
   minLongEdge: number;
@@ -45,6 +49,7 @@ export type ImportRules = {
 };
 
 export const DEFAULT_IMPORT_RULES: ImportRules = {
+  importRoles: ['staff', 'external'],
   checks: {
     small: 'off',
     old: 'off',
@@ -88,7 +93,11 @@ export const parseImportRules = (value: unknown): ImportRules => {
   const formats = Array.isArray(record.formats)
     ? FORMAT_GROUPS.filter((group) => (record.formats as unknown[]).includes(group))
     : defaults.formats;
+  const importRoles = Array.isArray(record.importRoles)
+    ? ASSIGNABLE_ROLES.filter((role) => (record.importRoles as unknown[]).includes(role))
+    : defaults.importRoles;
   return {
+    importRoles,
     checks: Object.fromEntries(
       IMPORT_CHECKS.map((check) => {
         const mode = checks[check];
@@ -120,3 +129,7 @@ export const getMissingImportDetails = (
   }
   return missing;
 };
+
+/** Administrators can always import; other roles only if the administrators allowed it. */
+export const canUseImport = (rules: ImportRules, role: Role) =>
+  role === 'admin' || (rules.importRoles as Role[]).includes(role);

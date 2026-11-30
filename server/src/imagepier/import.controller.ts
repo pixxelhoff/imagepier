@@ -1,10 +1,21 @@
-import { BadRequestException, Body, Controller, Get, HttpCode, HttpStatus, Post, Put } from '@nestjs/common';
+import {
+  BadRequestException,
+  Body,
+  Controller,
+  ForbiddenException,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Post,
+  Put,
+} from '@nestjs/common';
 import { ApiExcludeController } from '@nestjs/swagger';
 import { createZodDto } from 'nestjs-zod';
 import z from 'zod';
 import type { AuthDto } from 'src/dtos/auth.dto.js';
 import { Permission } from 'src/enum.js';
-import { getCachedAccessSettings } from 'src/imagepier/access-rules.js';
+import { getAccessForAuth } from 'src/imagepier/access-hook.js';
+import { ASSIGNABLE_ROLES, getCachedAccessSettings } from 'src/imagepier/access-rules.js';
 import { recordAuditFor } from 'src/imagepier/audit.js';
 import {
   CHECK_MODES,
@@ -15,7 +26,9 @@ import {
   MAX_FILE_SIZE_MB,
   MAX_LONG_EDGE,
   MAX_REQUIRED_KEYWORDS,
+  canUseImport,
   getMissingImportDetails,
+  type ImportRules,
 } from 'src/imagepier/import-rules.js';
 import { ImagePierKeywordService } from 'src/imagepier/keyword.service.js';
 import { MAX_KEYWORDS } from 'src/imagepier/keywords.js';
@@ -49,6 +62,10 @@ const ImportCheckSchema = z.object({
 class ImportCheckDto extends createZodDto(ImportCheckSchema) {}
 
 const ImportRulesSchema = z.object({
+  importRoles: z
+    .array(z.enum(ASSIGNABLE_ROLES))
+    .max(ASSIGNABLE_ROLES.length)
+    .describe('Roles that may use the import tool besides administrators'),
   checks: z
     .object(Object.fromEntries(IMPORT_CHECKS.map((check) => [check, z.enum(CHECK_MODES)])))
     .describe('Mode of every check: off, note or block'),
@@ -83,9 +100,11 @@ export class ImagePierImportController {
   @HttpCode(HttpStatus.OK)
   async importAssets(@Auth() auth: AuthDto, @Body() dto: ImportDto) {
     const { assetIds, areaId, keywords, usageRights } = dto;
+    const rules = await this.usageRightsService.getImportRules();
+    this.requireImport(auth, rules);
 
     // Required details of the image guideline, also for import tools.
-    const missing = getMissingImportDetails(await this.usageRightsService.getImportRules(), {
+    const missing = getMissingImportDetails(rules, {
       photographer: usageRights?.photographer,
       keywords,
     });
@@ -123,8 +142,16 @@ export class ImagePierImportController {
   @Post('check')
   @Authenticated({ permission: Permission.AssetUpload })
   @HttpCode(HttpStatus.OK)
-  checkImport(@Auth() auth: AuthDto, @Body() dto: ImportCheckDto) {
+  async checkImport(@Auth() auth: AuthDto, @Body() dto: ImportCheckDto) {
+    this.requireImport(auth, await this.usageRightsService.getImportRules());
     return this.usageRightsService.checkImport(auth, dto.checksums);
+  }
+
+  /** The import tool is open to administrators and the roles chosen in the image guideline. */
+  private requireImport(auth: AuthDto, rules: ImportRules) {
+    if (!canUseImport(rules, getAccessForAuth(auth).role)) {
+      throw new ForbiddenException('The import tool is not available for this role');
+    }
   }
 }
 

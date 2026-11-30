@@ -62,7 +62,7 @@ export const request = async <T>(path: string, init?: RequestInit) => {
     const body: unknown = await response.json().catch(() => undefined);
     throw new ImagePierRequestError(`ImagePier request failed: ${response.status} ${response.statusText}`, body);
   }
-  return (await response.json()) as T;
+  return response.status === 204 ? (undefined as T) : ((await response.json()) as T);
 };
 
 /** Name of the area that could not be removed because it still contains assets. */
@@ -196,6 +196,7 @@ export const AUDIT_ACTIONS = [
   'user_delete',
   'login',
   'gallery',
+  'two_factor',
 ] as const;
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
 

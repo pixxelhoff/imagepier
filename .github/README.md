@@ -41,6 +41,7 @@ albums, face and object search, mobile apps – and adds what teams need to work
 - 📥 **An import page** that checks whole folders against an image guideline before uploading them
 - 🌐 **Public website galleries** that only show images cleared for publication
 - 📋 **An audit log** of uploads, downloads and changes
+- 🔐 **Two-factor sign-in** with an authenticator app, required per role or per person
 
 > [!NOTE]
 > ImagePier is an independent fork and **not affiliated with or supported by the Immich team**.
@@ -77,9 +78,10 @@ albums, face and object search, mobile apps – and adds what teams need to work
 
 ### 📥 Import
 
-- **Import page** – *Import* in the sidebar (level editor): choose a folder or files and check them against the image
+- **Import page** – *Import* in the sidebar (level editor; administrators choose under *Administration → Image
+  guideline* which roles may use it, e.g. not externals): choose a folder or files and check them against the image
   guideline. By default it notes duplicates in the selection and files already in ImagePier. Administrators turn
-  on further checks on the import page: minimum long edge, maximum age in years, missing capture date, photographer
+  on further checks there for all users: minimum long edge, maximum age in years, missing capture date, photographer
   or copyright in the metadata, allowed file formats, minimum file size and aspect ratio. Each check is a note
   (the file is deselected) or a block (the file cannot be imported), and an import can require a photographer and a
   minimum number of keywords. Then set area, keywords and usage rights for all files at once, name
@@ -184,6 +186,18 @@ accounts – filterable by action, person and period, with CSV export.
 - **Downloads** – only counted by default. Storing who downloaded can be enabled; this records employee behaviour,
   so agree on it with your works council and data protection officer first.
 - **Logins** – optional, off by default.
+
+### 🔐 Two-factor sign-in
+
+- **Code of an authenticator app** (TOTP, e.g. Microsoft or Google Authenticator) after the password.
+- **Required per role** under *Administration → Security* (administrators, staff, externals – e.g. not for external
+  photographers); on the page of a user under *Users* also **required or exempt per person**, with a reset after a
+  lost phone.
+- Accounts that must use it set it up at their **next sign-in** (QR code and key); everybody else can turn it on
+  in the account settings.
+- After five wrong codes the account waits five minutes; a code works only once.
+- **Mobile app:** the Immich apps cannot ask for the code, so accounts with two-factor sign-in sign in in the
+  browser. Sign-in with a passkey is not affected, a passkey is a second factor itself.
 
 ### 🎨 Own look
 

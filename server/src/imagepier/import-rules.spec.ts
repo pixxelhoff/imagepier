@@ -1,4 +1,9 @@
-import { DEFAULT_IMPORT_RULES, getMissingImportDetails, parseImportRules } from 'src/imagepier/import-rules.js';
+import {
+  DEFAULT_IMPORT_RULES,
+  canUseImport,
+  getMissingImportDetails,
+  parseImportRules,
+} from 'src/imagepier/import-rules.js';
 
 describe('parseImportRules', () => {
   it('should use the defaults without stored rules', () => {
@@ -45,5 +50,15 @@ describe('getMissingImportDetails', () => {
 
   it('should require nothing by default', () => {
     expect(getMissingImportDetails(DEFAULT_IMPORT_RULES, {})).toEqual([]);
+  });
+});
+
+describe('canUseImport', () => {
+  it('should allow administrators and the chosen roles', () => {
+    const rules = parseImportRules({ importRoles: ['staff', 'admin'] });
+    expect(rules.importRoles).toEqual(['staff']);
+    expect(canUseImport(rules, 'admin')).toBe(true);
+    expect(canUseImport(rules, 'staff')).toBe(true);
+    expect(canUseImport(rules, 'external')).toBe(false);
   });
 });

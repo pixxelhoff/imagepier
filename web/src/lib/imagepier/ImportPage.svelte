@@ -12,6 +12,7 @@
   import {
     DEFAULT_IMPORT_RULES,
     buildFileName,
+    canUseImport,
     checkImport,
     getImportRules,
     getImportWarnings,
@@ -109,6 +110,7 @@
     try {
       access = await getMediaLibraryAccess(userId);
       areaId = access ? (getAssignableAreas(access)[0]?.id ?? '') : '';
+      rules = await getImportRules().catch(() => DEFAULT_IMPORT_RULES);
     } catch {
       access = undefined;
     }
@@ -398,7 +400,9 @@
 <Stack gap={6}>
   <Text color="muted">{$ipt('import_description')}</Text>
 
-  {#if access && areas.length === 0}
+  {#if access && !canUseImport(rules, access.role)}
+    <HelperText color="danger">{$ipt('import_not_allowed')}</HelperText>
+  {:else if access && areas.length === 0}
     <HelperText color="danger">{$ipt('import_no_area')}</HelperText>
   {:else if phase === 'select'}
     <div class="flex flex-wrap gap-2">

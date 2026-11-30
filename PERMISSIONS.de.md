@@ -57,6 +57,9 @@ ohne.
 
 ² Die Fotos verlassen den Bereich und nur die Person sieht sie; später können sie wieder einem Bereich zugewiesen werden.
 
+Das Import-Werkzeug braucht die Stufe *Bearbeiter* in einem Bereich; welche Rollen es nutzen dürfen, legen
+Administratoren unter *Administration → Bild-Richtlinie* fest.
+
 Die Administration (Benutzer, Rollen, Bereiche, Schlagwortliste, Kanäle, Einstellungen, der Papierkorb aller Bereiche und das
 Audit-Log) ist nur für Administrator/innen. Eigenen Fotos kann jeder Schlagworte zuweisen. Sobald eine
 Schlagwortliste existiert, legen nur Administrator/innen neue Tags an. Die Tag-Funktion von Immich (Tag-Seite,
@@ -120,4 +123,13 @@ können das nutzen. Medienverantwortliche können den Freigabestatus setzen, bei
 ### Mobil-Apps
 
 Die offiziellen Immich-Apps zeigen die Bereiche, in denen eine Person eine Stufe hat (über die Partnerfreigabe von
-Immich). Alle Rechte werden auf dem Server geprüft; die Apps können also nicht mehr als die Web-App.
+Immich). Alle Rechte werden auf dem Server geprüft; die Apps können also nicht mehr als die Web-App. Konten mit
+Zwei-Faktor-Anmeldung können sich in den Apps nicht mit Passwort anmelden, weil die Apps den Code nicht abfragen
+können.
+
+### Zwei-Faktor-Anmeldung
+
+Administratoren legen unter *Administration → Sicherheit* fest, welche Rollen die Zwei-Faktor-Anmeldung nutzen
+müssen, und verpflichten oder befreien einzelne Personen auf deren Seite. Alle anderen können sie in den
+Kontoeinstellungen einschalten; ausschalten können sie nur Konten, für die sie nicht vorgeschrieben ist.
+Administratoren setzen sie nach einem verlorenen Handy zurück.

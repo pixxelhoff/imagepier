@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { ASSIGNABLE_ROLES, type AssignableRole } from '#lib/imagepier/access.ts';
   import { ipt } from '#lib/imagepier/i18n.ts';
   import {
     CHECK_MODES,
@@ -36,6 +37,7 @@
     maxAspectRatio: DEFAULT_IMPORT_RULES.maxAspectRatio,
     minKeywords: DEFAULT_IMPORT_RULES.minKeywords,
   });
+  let importRoles = $state<AssignableRole[]>([...DEFAULT_IMPORT_RULES.importRoles]);
   let formats = $state<FormatGroup[]>([...DEFAULT_IMPORT_RULES.formats]);
   let requirePhotographer = $state(DEFAULT_IMPORT_RULES.requirePhotographer);
   let loaded = $state(false);
@@ -52,6 +54,7 @@
       maxAspectRatio: rules.maxAspectRatio,
       minKeywords: rules.minKeywords,
     };
+    importRoles = [...rules.importRoles];
     formats = [...rules.formats];
     requirePhotographer = rules.requirePhotographer;
   };
@@ -85,10 +88,15 @@
       : formats.filter((item) => item !== group);
   };
 
+  const toggleRole = (role: AssignableRole, checked: boolean) => {
+    importRoles = ASSIGNABLE_ROLES.filter((item) => (item === role ? checked : importRoles.includes(item)));
+  };
+
   const save = async () => {
     saving = true;
     try {
       const rules: ImportRules = {
+        importRoles,
         checks: Object.fromEntries(IMPORT_CHECKS.map((check) => [check, getMode(check)])) as ImportRules['checks'],
         minLongEdge: getLimit({ key: 'minLongEdge', min: 1, max: 100_000, step: 1 }),
         maxAgeYears: getLimit({ key: 'maxAgeYears', min: 1, max: 200, step: 1 }),
@@ -110,6 +118,24 @@
 
 {#if loaded}
   <Stack gap={6}>
+    <Stack gap={3}>
+      <Label label={$ipt('import_roles')} />
+      <Text size="small" color="muted">{$ipt('import_roles_hint')}</Text>
+      <div class="flex flex-wrap gap-6">
+        {#each ASSIGNABLE_ROLES as role (role)}
+          <div class="flex items-center gap-2">
+            <Checkbox
+              id="imagepier-import-role-{role}"
+              size="tiny"
+              checked={importRoles.includes(role)}
+              onCheckedChange={(checked) => toggleRole(role, checked)}
+            />
+            <label for="imagepier-import-role-{role}" class="text-sm">{$ipt(`role.${role}`)}</label>
+          </div>
+        {/each}
+      </div>
+    </Stack>
+
     <Text color="muted">{$ipt('import_rules_description')}</Text>
 
     <div class="flex flex-col gap-3">

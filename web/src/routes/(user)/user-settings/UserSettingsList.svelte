@@ -1,6 +1,8 @@
 <script lang="ts">
   import SettingAccordion from '#lib/components/shared-components/settings/SettingAccordion.svelte';
   import { OpenQueryParam, QueryParameter } from '#lib/constants.ts';
+  import TwoFactorSettings from '#lib/imagepier/TwoFactorSettings.svelte';
+  import { ipt } from '#lib/imagepier/i18n.ts';
   import { createPreloadedQuery } from '#lib/queries/client.ts';
   import { getUserConfigQuery } from '#lib/queries/config-user.query.ts';
   import { oauth } from '#lib/utils.ts';
@@ -135,6 +137,16 @@
   subtitle={$t('change_your_password')}
 >
   <ChangePasswordSettings />
+</SettingAccordion>
+
+<!-- ImagePier: two-factor sign-in with an authenticator app -->
+<SettingAccordion
+  icon={mdiTwoFactorAuthentication}
+  key="imagepier-two-factor"
+  title={$ipt('two_factor_title')}
+  subtitle={$ipt('two_factor_description')}
+>
+  <TwoFactorSettings />
 </SettingAccordion>
 
 <SettingAccordion

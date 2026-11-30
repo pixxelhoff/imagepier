@@ -8,6 +8,7 @@
     type MyAccess,
   } from '#lib/imagepier/access.ts';
   import { ipt } from '#lib/imagepier/i18n.ts';
+  import { DEFAULT_IMPORT_RULES, canUseImport, getImportRules, type ImportRules } from '#lib/imagepier/import.ts';
   import { photosScope, type PhotosScope } from '#lib/imagepier/photos-scope.svelte.ts';
   import { uploadAccess } from '#lib/imagepier/upload-access.svelte.ts';
   import { authManager } from '#lib/managers/auth-manager.svelte.ts';
@@ -18,12 +19,14 @@
   import { page } from '$app/state';
 
   let access = $state<MyAccess>();
+  let importRules = $state<ImportRules>(DEFAULT_IMPORT_RULES);
 
   const loadAccess = async (userId: string) => {
     try {
       access = await getMediaLibraryAccess(userId);
       // Everybody can upload own photos; uploads into areas need the level editor.
       uploadAccess.allowed = true;
+      importRules = await getImportRules().catch(() => DEFAULT_IMPORT_RULES);
     } catch {
       access = undefined;
     }
@@ -40,6 +43,9 @@
 
   // The trash of the areas and the import are available to editors and media managers.
   const showTrash = $derived(showLibrary && !!access && getAssignableAreas(access).length > 0);
+
+  // The import tool is open to administrators and the roles chosen in the image guideline.
+  const showImport = $derived(showTrash && !!access && canUseImport(importRules, access.role));
 
   const isPhotosPage = $derived(page.url.pathname.startsWith(Route.photos()));
 
@@ -87,8 +93,10 @@
   {#if access && canPublishGalleries(access)}
     <NavbarItem title={$ipt('website_galleries')} href="/galleries" icon={mdiWeb} />
   {/if}
-  {#if showTrash}
+  {#if showImport}
     <NavbarItem title={$ipt('import_nav')} href="/media-library/import" icon={mdiTrayArrowUp} />
+  {/if}
+  {#if showTrash}
     <NavbarItem title={$ipt('library_trash_nav')} href="/media-library/trash" icon={mdiDeleteOutline} />
   {/if}
 {/if}

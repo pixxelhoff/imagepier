@@ -55,6 +55,11 @@ import {
 import { ImagePierImportAdminController, ImagePierImportController } from 'src/imagepier/import.controller.js';
 import { ImagePierKeywordAdminController, ImagePierKeywordController } from 'src/imagepier/keyword.controller.js';
 import {
+  ImagePierAuthController,
+  ImagePierTwoFactorAdminController,
+  ImagePierTwoFactorController,
+} from 'src/imagepier/two-factor.controller.js';
+import {
   ImagePierChannelAdminController,
   ImagePierUsageRightsController,
 } from 'src/imagepier/usage-rights.controller.js';
@@ -111,6 +116,7 @@ export const controllers = [
   ImagePierAccessAdminController,
   ImagePierAccessController,
   ImagePierAuditAdminController,
+  ImagePierAuthController,
   ImagePierGalleryAdminController,
   ImagePierGalleryController,
   ImagePierGalleryPublicController,
@@ -120,5 +126,7 @@ export const controllers = [
   ImagePierKeywordController,
   ImagePierLibraryController,
   ImagePierChannelAdminController,
+  ImagePierTwoFactorAdminController,
+  ImagePierTwoFactorController,
   ImagePierUsageRightsController,
 ];
