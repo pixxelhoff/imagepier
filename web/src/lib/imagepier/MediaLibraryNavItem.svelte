@@ -26,7 +26,9 @@
       access = await getMediaLibraryAccess(userId);
       // Everybody can upload own photos; uploads into areas need the level editor.
       uploadAccess.allowed = true;
-      importRules = await getImportRules().catch(() => DEFAULT_IMPORT_RULES);
+      if (access) {
+        importRules = await getImportRules().catch(() => DEFAULT_IMPORT_RULES);
+      }
     } catch {
       access = undefined;
     }

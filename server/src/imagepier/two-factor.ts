@@ -121,10 +121,11 @@ export const fromBase32 = (text: string) => {
     }
     value = (value << 5) | index;
     bits += 5;
-    if (bits >= 8) {
-      bytes.push((value >>> (bits - 8)) & 255);
-      bits -= 8;
+    if (bits < 8) {
+      continue;
     }
+    bytes.push((value >>> (bits - 8)) & 255);
+    bits -= 8;
   }
   return Buffer.from(bytes);
 };

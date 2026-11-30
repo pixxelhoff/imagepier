@@ -110,7 +110,9 @@
     try {
       access = await getMediaLibraryAccess(userId);
       areaId = access ? (getAssignableAreas(access)[0]?.id ?? '') : '';
-      rules = await getImportRules().catch(() => DEFAULT_IMPORT_RULES);
+      if (access) {
+        rules = await getImportRules().catch(() => DEFAULT_IMPORT_RULES);
+      }
     } catch {
       access = undefined;
     }

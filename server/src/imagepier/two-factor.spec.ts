@@ -19,6 +19,19 @@ import {
 // RFC 6238 test secret "12345678901234567890"
 const SECRET = 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ';
 
+/** System metadata in memory, for the sign-in checks. */
+const createRepository = (twoFactor: unknown) => {
+  const values = new Map<string, unknown>([[TWO_FACTOR_KEY, twoFactor]]);
+  return {
+    values,
+    get: vitest.fn((key: string) => Promise.resolve(values.get(key) ?? null)),
+    set: vitest.fn((key: string, value: unknown) => {
+      values.set(key, value);
+      return Promise.resolve();
+    }),
+  };
+};
+
 describe('base32', () => {
   it('should encode and decode', () => {
     expect(toBase32(Buffer.from('12345678901234567890'))).toBe(SECRET);
@@ -98,18 +111,6 @@ describe('failed codes', () => {
 describe('checkLoginSecondFactor', () => {
   const now = 1_111_111_109_000;
   const user = { id: 'user-id', email: 'user@example.com', isAdmin: false };
-
-  const createRepository = (twoFactor: unknown) => {
-    const values = new Map<string, unknown>([[TWO_FACTOR_KEY, twoFactor]]);
-    return {
-      values,
-      get: vitest.fn((key: string) => Promise.resolve(values.get(key) ?? null)),
-      set: vitest.fn((key: string, value: unknown) => {
-        values.set(key, value);
-        return Promise.resolve();
-      }),
-    };
-  };
 
   it('should do nothing without two-factor sign-in', async () => {
     const repository = createRepository(null);
